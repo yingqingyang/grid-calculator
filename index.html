@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ETH网格结构计算器</title>
+
+<style>
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+padding:20px;
+}
+
+h2{
+text-align:center;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+font-size:16px;
+border-radius:6px;
+border:none;
+}
+
+button{
+width:100%;
+padding:12px;
+font-size:18px;
+background:#22c55e;
+color:white;
+border:none;
+border-radius:8px;
+margin-top:10px;
+}
+
+.result{
+margin-top:20px;
+background:#1e293b;
+padding:15px;
+border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>ETH 网格结构计算器</h2>
+
+<label>网格下限价格</label>
+<input id="lower" type="number">
+
+<label>网格上限价格</label>
+<input id="upper" type="number">
+
+<label>网格资金 (U)</label>
+<input id="capital" type="number">
+
+<label>网格数量</label>
+<input id="grids" type="number">
+
+<label>每日成交次数 (估算)</label>
+<input id="trades" type="number">
+
+<button onclick="calculate()">计算</button>
+
+<div class="result" id="result"></div>
+
+<script>
+
+function calculate(){
+
+let lower=parseFloat(document.getElementById("lower").value);
+let upper=parseFloat(document.getElementById("upper").value);
+let capital=parseFloat(document.getElementById("capital").value);
+let grids=parseFloat(document.getElementById("grids").value);
+let trades=parseFloat(document.getElementById("trades").value);
+
+let mid=(lower+upper)/2;
+let range=upper-lower;
+
+let gridSpacing=range/grids;
+let profitRate=gridSpacing/mid;
+
+let avgPosition=capital*0.5;
+let avgETH=avgPosition/mid;
+
+let spot=avgETH*1.5;
+let totalLong=avgETH+spot;
+let short=totalLong*0.6;
+
+let singleProfit=capital*profitRate;
+let dailyProfit=singleProfit*trades;
+let yearly=dailyProfit*365;
+let annualRate=(yearly/capital)*100;
+
+let bestEntry=lower+range*0.40;
+
+document.getElementById("result").innerHTML=
+`
+中位价格：${mid.toFixed(2)} <br><br>
+
+每格价格间距：${gridSpacing.toFixed(2)} <br>
+单格收益率：${(profitRate*100).toFixed(3)} % <br><br>
+
+网格平均持仓：${avgETH.toFixed(4)} ETH <br><br>
+
+建议币本位底仓：${spot.toFixed(4)} ETH <br>
+建议对冲空单：${short.toFixed(4)} ETH <br><br>
+
+单次成交收益：${singleProfit.toFixed(2)} U <br>
+每日收益：${dailyProfit.toFixed(2)} U <br><br>
+
+理论年化收益：${annualRate.toFixed(1)} % <br><br>
+
+最佳开网格价格：${bestEntry.toFixed(2)}
+`;
+}
+
+</script>
+
+</body>
+</html>
